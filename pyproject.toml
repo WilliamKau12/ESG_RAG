@@ -1,0 +1,149 @@
+[project]
+name = "rag-financial-esg"
+version = "0.1.0"
+description = "Système RAG pour l'analyse de rapports financiers et ESG avec citations et détection d'hallucinations"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "ESILV - ESG_RAG" }]
+
+dependencies = [
+    # --- Orchestration RAG ---
+    "langchain>=0.3.7",
+    "langchain-community>=0.3.5",
+    "langchain-chroma>=0.1.4",
+    "langchain-ollama>=0.2.0",
+    "langchain-huggingface>=0.1.2",
+    "langchain-text-splitters>=0.3.2",
+
+    # --- Vector store ---
+    "chromadb>=0.5.20",
+    # onnxruntime borné : >=1.21 a abandonné les wheels macOS x86_64
+    "onnxruntime>=1.18,<1.21",
+
+    # --- Embeddings, NLI, reranker ---
+    # NOTE: torch est borné car PyTorch a abandonné les wheels macOS x86_64
+    # à partir de la 2.4. Ce projet doit tourner sur Mac Intel.
+    "sentence-transformers>=3.0.0,<4.0.0",
+    "transformers>=4.40.0,<4.50.0",
+    "torch>=2.2.0,<2.3.0",
+    "rank-bm25>=0.2.2",
+
+    # --- Parsing PDF ---
+    "pdfplumber>=0.11.4",
+    "pypdf>=5.1.0",
+
+    # --- Détection langue ---
+    "langdetect>=1.0.9",
+
+    # --- API ---
+    "fastapi>=0.115.5",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.17",
+    "sse-starlette>=2.1.3",
+
+    # --- UI ---
+    "streamlit>=1.40.0",
+    "streamlit-pdf-viewer>=0.0.19",
+
+    # --- Configuration ---
+    "pydantic>=2.9.2",
+    "pydantic-settings>=2.6.1",
+
+    # --- Logging ---
+    "structlog>=24.4.0",
+
+    # --- HTTP (download de rapports publics) ---
+    "httpx>=0.27.2",
+
+    # --- Utilitaires ---
+    "tqdm>=4.67.0",
+    "tenacity>=9.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.3",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.7.4",
+    "black>=24.10.0",
+    "mypy>=1.13.0",
+    "pre-commit>=4.0.1",
+    "ipykernel>=6.29.5",
+    "types-requests>=2.32.0.20241016",
+    # PDF synthétique pour les tests
+    "fpdf2>=2.8.1",
+]
+eval = [
+    "ragas>=0.2.6",
+    "datasets>=3.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+# --------------------------- Tooling ---------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["data", "notebooks", ".venv"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",   # pycodestyle, pyflakes
+    "I",             # isort
+    "B",             # flake8-bugbear
+    "UP",            # pyupgrade
+    "N",             # pep8-naming
+    "SIM",           # flake8-simplify
+    "RUF",           # ruff-specific
+]
+ignore = [
+    "E501",     # line length (géré par black)
+    "E741",     # `l` autorisé (variables de boucle de labels NLI)
+    "RUF001",   # caractères Unicode "ambigus" — faux positifs en français
+    "UP042",    # str-enum : on conserve `class X(str, Enum)` pour compat FastAPI/pydantic
+    "B008",     # `Depends(...)` / `File(...)` en valeur par défaut autorisé (FastAPI)
+    "B017",     # pytest.raises(Exception) autorisé dans les tests "any-error"
+    "N806",     # autorise les imports en majuscule (ex: `Dataset, evaluate = imported`)
+    "RUF059",   # unused unpacked variable (toléré dans certains tests)
+    "SIM105",   # `try/except/pass` autorisé quand suppress() obscurcit l'intention
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*"      = ["B008", "N806", "SIM102", "SIM117"]
+"scripts/*"    = ["E402"]
+"src/ui/app.py" = ["SIM102", "B008"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+exclude = ["tests/", "notebooks/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers --cov=src --cov-report=term-missing --cov-report=html"
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/tests/*", "*/__init__.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]

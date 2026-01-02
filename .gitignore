@@ -1,0 +1,67 @@
+# =========== Python ===========
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+build/
+dist/
+.installed.cfg
+
+# =========== Environnements virtuels ===========
+.venv/
+venv/
+env/
+ENV/
+
+# =========== uv ===========
+.python-version
+
+# =========== Tests / coverage ===========
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+
+# =========== Notebooks ===========
+.ipynb_checkpoints/
+*.ipynb_checkpoints/
+
+# =========== Données (volumineux & confidentiel) ===========
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/vector_db/*
+!data/vector_db/.gitkeep
+
+# =========== Modèles HuggingFace mis en cache ===========
+.cache/
+models/
+
+# =========== Configuration locale ===========
+.env
+.env.local
+.env.*.local
+
+# =========== IDE ===========
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =========== OS ===========
+.DS_Store
+Thumbs.db
+
+# =========== Logs ===========
+*.log
+logs/
+
+# =========== Docker ===========
+.docker/
