@@ -1,0 +1,23 @@
+{
+  "_comment": "Liste des rapports publics à télécharger dans data/raw/. Édite cette liste librement. Les URLs ci-dessous sont des exemples ; vérifie-les sur les sites IR officiels (AMF BDIF pour les sociétés FR cotées, SEC EDGAR pour les US).",
+  "documents": [
+    {
+      "name": "totalenergies_rapport_integre_2023_fr.pdf",
+      "url": "https://totalenergies.com/system/files/documents/2024-03/TotalEnergies_Rapport-integre_2023_FR.pdf",
+      "description": "TotalEnergies - Rapport intégré 2023 (FR) - inclut volet ESG et financier",
+      "type": "esg_financial"
+    },
+    {
+      "name": "danone_dpef_2023_fr.pdf",
+      "url": "https://www.danone.com/content/dam/corp/global/danonecom/investors/fr-financial-information/2024/registration-document/Danone_URD_2023_FR.pdf",
+      "description": "Danone - Document d'enregistrement universel 2023 (FR) - inclut DPEF",
+      "type": "financial_esg"
+    },
+    {
+      "name": "loreal_urd_2023_fr.pdf",
+      "url": "https://www.loreal-finance.com/system/files/2024-03/LOREAL_URD_2023_FR_Accessible.pdf",
+      "description": "L'Oréal - URD 2023 (FR)",
+      "type": "financial_esg"
+    }
+  ]
+}
