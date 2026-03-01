@@ -1,0 +1,102 @@
+# =====================================================================
+# Stack ESG_RAG : Ollama + API FastAPI + UI Streamlit.
+#
+# Démarrage :
+#   docker compose up -d        # build + lance les 3 services
+#   docker compose logs -f api  # suit les logs de l'API
+#   docker compose --profile pull run --rm ollama-pull   # télécharge mistral
+#
+# Sur Mac Apple Silicon, l'accélération Metal n'est pas disponible dans
+# Docker. Pour de meilleures perfs LLM, lance Ollama en natif :
+#   1) arrêter le service ollama du compose
+#   2) `brew install ollama && ollama serve`
+#   3) dans .env : RAG_OLLAMA_BASE_URL=http://host.docker.internal:11434
+# =====================================================================
+
+services:
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: esg_rag_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Service helper pour télécharger le modèle LLM par défaut.
+  # Usage : docker compose --profile pull run --rm ollama-pull
+  ollama-pull:
+    image: ollama/ollama:latest
+    profiles: ["pull"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama"]
+    command: ["pull", "mistral:7b-instruct"]
+    volumes:
+      - ollama_models:/root/.ollama
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: esg_rag:latest
+    container_name: esg_rag_api
+    env_file:
+      - .env
+    environment:
+      RAG_OLLAMA_BASE_URL: http://ollama:11434
+      RAG_API_HOST: 0.0.0.0
+      RAG_API_PORT: "8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - hf_cache:/app/.cache/huggingface
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+
+  ui:
+    image: esg_rag:latest
+    container_name: esg_rag_ui
+    env_file:
+      - .env
+    environment:
+      RAG_API_URL: http://api:8000
+    command:
+      - streamlit
+      - run
+      - src/ui/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --browser.gatherUsageStats=false
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  ollama_models:
+  hf_cache:
